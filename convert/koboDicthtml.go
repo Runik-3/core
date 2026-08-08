@@ -10,7 +10,6 @@ import (
 
 	"github.com/pgaskin/dictutil/dictgen"
 	"github.com/pgaskin/dictutil/kobodict"
-	_ "github.com/pgaskin/dictutil/kobodict/marisa"
 )
 
 func KoboDicthtml(dictPath string, outDir string, appConfigDir string) (string, error) {

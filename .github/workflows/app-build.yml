@@ -61,11 +61,6 @@ jobs:
         # Wails deps for macos 
         run: brew install mitchellh/gon/gon
         shell: bash
-      - name: Install Windows deps
-        if: runner.os == 'Windows'
-        # install gcc so windows can compile dictutil
-        run: choco install mingw -y
-        shell: pwsh 
       
       # Build runik
       - name: Build Runik for Linux
