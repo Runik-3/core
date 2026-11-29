@@ -12,16 +12,29 @@
   import Info from "./icons/Info.svelte";
   import { deviceModal } from "../lib/modals";
 
-  export let dict: DictFile;
-  // Dictionary is selected
-  export let selected = false;
-  // Checkbox is checked
-  export let checked = false;
-  export let isDeviceList = false;
-  export let deleteDict: (name: string) => Promise<Response<any>>;
-  export let reloadDict: (newName?: string) => void = () => {};
-  export let toggleChecked: (name: string) => void = () => {};
-  export let selectDict: (dict: DictFile) => void = () => {};
+  interface Props {
+    dict: DictFile;
+    // Dictionary is selected
+    selected?: boolean;
+    // Checkbox is checked
+    checked?: boolean;
+    isDeviceList?: boolean;
+    deleteDict: (name: string) => Promise<Response<any>>;
+    reloadDict?: (newName?: string) => void;
+    toggleChecked?: (name: string) => void;
+    selectDict?: (dict: DictFile) => void;
+  }
+
+  let {
+    dict,
+    selected = false,
+    checked = $bindable(false),
+    isDeviceList = false,
+    deleteDict,
+    reloadDict = () => {},
+    toggleChecked = () => {},
+    selectDict = () => {},
+  }: Props = $props();
 
   const refreshLibrary = async () => {
     await library.fetchDicts();
@@ -55,7 +68,7 @@
     await refreshLibrary();
 
     if (isDeviceList) {
-      deviceModal()
+      deviceModal();
     }
   };
 
@@ -66,7 +79,7 @@
       cancelFn: () => {
         modalStore.set(null);
         if (isDeviceList) {
-          deviceModal()
+          deviceModal();
         }
       },
       dangerFn: () => confirmDelete(dict),
@@ -125,7 +138,7 @@
   };
 </script>
 
-<li class={`${isDeviceList && "device"} ${selected && "selected"}`}>
+<li class={{ device: isDeviceList, selected: selected }}>
   <div id="title-checkbox-container">
     {#if !isDeviceList}
       <input
@@ -133,11 +146,11 @@
         id={`${dict.Name}-check`}
         type="checkbox"
         bind:checked
-        on:change={() => toggleChecked(dict.Name)}
+        onchange={() => toggleChecked(dict.Name)}
       />
     {/if}
     {#if !isDeviceList}
-      <button class="dict-label" on:click={() => selectDict(dict)}>
+      <button class="dict-label" onclick={() => selectDict(dict)}>
         {dict.Display}
       </button>
     {:else}
@@ -171,7 +184,7 @@
         ]}
       />
     {:else}
-      <button class="list-item-button" on:click={() => deleteDictionary(dict)}
+      <button class="list-item-button" onclick={() => deleteDictionary(dict)}
         ><Garbage size={"16px"} color={"var(--error)"} /></button
       >
     {/if}

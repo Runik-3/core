@@ -1,6 +1,11 @@
 <script lang="ts">
   import { modalStore } from "../..//stores/modal";
   import Button from "../Button.svelte";
+  interface Props {
+    children?: import('svelte').Snippet;
+  }
+
+  let { children }: Props = $props();
 
   const {
     title,
@@ -32,7 +37,7 @@
         <p>{description}</p>
       {/if}
     </div>
-    <slot />
+    {@render children?.()}
     <div id="modal-buttons">
       <Button
         onClick={cancelFn ? cancelFn : () => modalStore.set(null)}

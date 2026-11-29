@@ -1,16 +1,21 @@
 <script lang="ts">
   import Info from "./icons/Info.svelte";
+  interface Props {
+    children?: import('svelte').Snippet;
+  }
 
-  let show = false;
+  let { children }: Props = $props();
+
+  let show = $state(false);
 </script>
 
 <span
-  on:pointerenter={() => (show = true)}
-  on:pointerleave={() => (show = false)}
+  onpointerenter={() => (show = true)}
+  onpointerleave={() => (show = false)}
 >
   <Info size="16px" color="var(--text-secondary)" />
   <div class={`info-popover ${show && "show"}`}>
-    <slot />
+    {@render children?.()}
   </div>
 </span>
 

@@ -1,5 +1,9 @@
 <script lang="ts">
-  export let loadString = "";
+  interface Props {
+    loadString?: string;
+  }
+
+  let { loadString = "" }: Props = $props();
 </script>
 
 <div class="lds-ellipsis">

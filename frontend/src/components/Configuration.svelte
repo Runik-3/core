@@ -13,12 +13,17 @@
   import { notifications, Severity } from "../stores/notification";
   import { onMount } from "svelte";
   import { debounce } from "../lib/debounce";
+  import { frontend } from "../../wailsjs/go/models";
 
-  export let hide = false;
-  let config: Config | undefined = undefined;
-  let version: string | undefined = undefined;
+  interface Props {
+    hide?: boolean;
+  }
 
-  let themeInputValue = "";
+  let { hide = false }: Props = $props();
+  let config: Config | undefined = $state(undefined);
+  let version: string | undefined = $state(undefined);
+
+  let themeInputValue = $state("");
   // TODO: We should move this up a level, probably create config store
   onMount(async () => {
     const res: Response<Config> = await GetConfig();
@@ -37,7 +42,9 @@
   });
 
   const handleSelectFile = async () => {
-    const res: Response<string> = await SelectFile({});
+    const res: Response<string> = await SelectFile(
+      new frontend.OpenDialogOptions(),
+    );
     if (res.Error) {
       notifications.addNotification({
         message: res.Error,
@@ -91,7 +98,7 @@
     }
   };
 
-  $: {
+  $effect(() => {
     if (themeInputValue === "light") {
       document.body.classList.add("light");
       document.body.classList.remove("dark");
@@ -113,7 +120,7 @@
     if (themeInputValue && config.theme !== themeInputValue) {
       setConfig({ theme: themeInputValue });
     }
-  }
+  });
 </script>
 
 <ContentLayout {hide}>
@@ -151,17 +158,16 @@
   <div class="setting-entry">
     <span>Path to Kindlegen</span>
     <InfoPopover
-      >The path to the kindlegen program on your system. Kindlegen is a
-      utility that comes bundled with Kindle Previewer and is necessary for
-      generating kindle dictionaries. Runik attempts to automatically detect
-      kindlegen on your system.
-    </InfoPopover
-    >
+      >The path to the kindlegen program on your system. Kindlegen is a utility
+      that comes bundled with Kindle Previewer and is necessary for generating
+      kindle dictionaries. Runik attempts to automatically detect kindlegen on
+      your system.
+    </InfoPopover>
     <div class="flex">
       <input
         type="text"
         id="kindle-gen"
-        on:blur={async (e) => {
+        onblur={async (e) => {
           if (e.currentTarget.value != config.kindlegenPath) {
             await setConfig({ kindlegenPath: e.currentTarget.value });
           }

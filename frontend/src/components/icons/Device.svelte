@@ -1,7 +1,11 @@
-<script>
-  export let color = "var(--text)";
-  export let size = "16px";
-  export let hasPlug = false;
+<script lang="ts">
+  interface Props {
+    color?: string;
+    size?: string;
+    hasPlug?: boolean;
+  }
+
+  let { color = "var(--text)", size = "16px", hasPlug = false }: Props = $props();
 </script>
 
 <svg

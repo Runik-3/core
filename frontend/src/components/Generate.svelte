@@ -10,16 +10,20 @@
   import InfoPopover from "./InfoPopover.svelte";
   import { EventsOn } from "../../wailsjs/runtime/runtime";
 
-  export let hide = false;
+  interface Props {
+    hide?: boolean;
+  }
 
-  let loading = false;
-  let loadString = "";
+  let { hide = false }: Props = $props();
 
-  let dictName = "";
-  let depth = 2;
-  let url = "";
+  let loading = $state(false);
+  let loadString = $state("");
 
-  let wikiInfo: WikiInfo | null = null;
+  let dictName = $state("");
+  let depth = $state(2);
+  let url = $state("");
+
+  let wikiInfo: WikiInfo | null = $state(null);
 
   const wikiDetails = async (wikiUrl: string) => {
     if (!url) {

@@ -1,19 +1,31 @@
 <script lang="ts">
   type ButtonType = "primary" | "secondary" | "error";
 
-  export let onClick: (e: MouseEvent) => void;
-  export let type: ButtonType = "primary";
-  export let disabled = false;
-  export let small = false;
-  export let maxWidth = false;
+  interface Props {
+    onClick: (e: MouseEvent) => void;
+    type?: ButtonType;
+    disabled?: boolean;
+    small?: boolean;
+    maxWidth?: boolean;
+    children?: import('svelte').Snippet;
+  }
+
+  let {
+    onClick,
+    type = "primary",
+    disabled = false,
+    small = false,
+    maxWidth = false,
+    children
+  }: Props = $props();
 </script>
 
 <button
   class={`${small && "small"} ${maxWidth && "max-width"} ${type}`}
-  on:click={onClick}
+  onclick={onClick}
   {disabled}
 >
-  <slot />
+  {@render children?.()}
 </button>
 
 <style>

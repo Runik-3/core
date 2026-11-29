@@ -1,17 +1,23 @@
 <script lang="ts">
+  import { run, stopPropagation } from 'svelte/legacy';
+
   import Edit from "./icons/Edit.svelte";
   import Check from "./icons/Check.svelte";
   import type { EditableDefinition } from "../types/dict";
   import Garbage from "./icons/Garbage.svelte";
 
-  export let def: EditableDefinition;
-  export let anyDefsChanged: boolean;
-  export let deleteEntry: (w: string) => void;
+  interface Props {
+    def: EditableDefinition;
+    anyDefsChanged: boolean;
+    deleteEntry: (w: string) => void;
+  }
 
-  let editMode = false;
-  let synonymInput = def.Synonyms?.join("\n") || "";
+  let { def = $bindable(), anyDefsChanged = $bindable(), deleteEntry }: Props = $props();
 
-  let clickOutsideContainer: HTMLElement;
+  let editMode = $state(false);
+  let synonymInput = $state(def.Synonyms?.join("\n") || "");
+
+  let clickOutsideContainer: HTMLElement = $state();
   const handleClickOutside = (e: MouseEvent) => {
     if (!editMode) {
       return;
@@ -26,51 +32,55 @@
     element.style.height = `${element.scrollHeight + 4}px`;
   };
 
-  $: defChanged =
-    def.initWord !== def.Word ||
+  let defChanged =
+    $derived(def.initWord !== def.Word ||
     def.initDefinition !== def.Definition ||
-    (def.initSynonyms || []).join("|") !== (def.Synonyms || []).join("|");
+    (def.initSynonyms || []).join("|") !== (def.Synonyms || []).join("|"));
 
-  $: if (defChanged) {
-    anyDefsChanged = true;
-  } else {
-    anyDefsChanged = false;
-  }
+  run(() => {
+    if (defChanged) {
+      anyDefsChanged = true;
+    } else {
+      anyDefsChanged = false;
+    }
+  });
 
-  $: def.Synonyms = synonymInput
-    .split("\n")
-    .map((syn) => syn.trim())
-    .filter((syn) => syn);
+  run(() => {
+    def.Synonyms = synonymInput
+      .split("\n")
+      .map((syn) => syn.trim())
+      .filter((syn) => syn);
+  });
 </script>
 
-<svelte:document on:mousedown={handleClickOutside} />
+<svelte:document onmousedown={handleClickOutside} />
 <div class="row" bind:this={clickOutsideContainer}>
   {#if editMode}
     <textarea
       use:scaleTextareaHeight
-      on:input={(e) => scaleTextareaHeight(e.currentTarget)}
+      oninput={(e) => scaleTextareaHeight(e.currentTarget)}
       class="editable word"
       bind:value={def.Word}
       placeholder="Word"
       rows="1"
-    />
+></textarea>
     <textarea
       use:scaleTextareaHeight
-      on:input={(e) => scaleTextareaHeight(e.currentTarget)}
+      oninput={(e) => scaleTextareaHeight(e.currentTarget)}
       class="editable synonyms"
       bind:value={synonymInput}
       placeholder="Synonyms: one per line"
-    />
+></textarea>
     <textarea
       use:scaleTextareaHeight
-      on:input={(e) => scaleTextareaHeight(e.currentTarget)}
+      oninput={(e) => scaleTextareaHeight(e.currentTarget)}
       class="editable definition"
       bind:value={def.Definition}
       placeholder="Definition"
-    />
+></textarea>
     <div class="btn-container">
       <button
-        on:click={() => {
+        onclick={() => {
           editMode = false;
         }}
         class="edit-btn"><Check size="16px" color="var(--success)" /></button
@@ -92,10 +102,10 @@
     <div class="btn-container">
       <!-- Stop propogation prevents click outside handling to prevent edits -->
       <button
-        on:click|stopPropagation={() => (editMode = true)}
+        onclick={stopPropagation(() => (editMode = true))}
         class="edit-btn"><Edit color="var(--text-secondary)" /></button
       >
-      <button on:click={() => deleteEntry(def.Word)} class="edit-btn"
+      <button onclick={() => deleteEntry(def.Word)} class="edit-btn"
         ><Garbage color="var(--error)" size="14" /></button
       >
     </div>

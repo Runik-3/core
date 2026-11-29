@@ -1,6 +1,10 @@
 <script lang="ts">
-  export let color = "var(--text)";
-  export let size = "16px";
+  interface Props {
+    color?: string;
+    size?: string;
+  }
+
+  let { color = "var(--text)", size = "16px" }: Props = $props();
 </script>
 
 <svg

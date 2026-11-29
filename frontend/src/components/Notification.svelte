@@ -12,7 +12,11 @@
   import Link from "./icons/Link.svelte";
   import { BrowserOpenURL } from "../../wailsjs/runtime/runtime"
 
-  export let notification: Notification;
+  interface Props {
+    notification: Notification;
+  }
+
+  let { notification }: Props = $props();
 
   const severityMap = (severity: Severity) => {
     switch (severity) {
@@ -44,11 +48,11 @@
     </div>
     {notification?.message}
     {#if notification?.externalLink}
-      <a class="external-link-btn" href="#" on:click={() => BrowserOpenURL(notification.externalLink)}><Link color='var(--text-secondary)' /></a> 
+      <a class="external-link-btn" href="#" onclick={() => BrowserOpenURL(notification.externalLink)}><Link color='var(--text-secondary)' /></a> 
     {/if}
   </div>
   <button
-    on:click={() => notifications.dismissNotification(notification.key)}
+    onclick={() => notifications.dismissNotification(notification.key)}
     class="notification-close-btn"
     ><Close size="14px" />
   </button>

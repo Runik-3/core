@@ -15,7 +15,7 @@
     value={$modalStore.formData}
     type="text"
     placeholder="Dictionary name"
-    on:input={handleInput}
+    oninput={handleInput}
   />
 </Basic>
 

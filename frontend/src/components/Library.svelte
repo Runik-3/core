@@ -23,12 +23,16 @@
   import Loader from "./Loader.svelte";
   import { deviceModal } from "../lib/modals";
 
-  export let hide = false;
+  interface Props {
+    hide?: boolean;
+  }
 
-  let checked: Set<string> = new Set();
-  let selected: DictFile;
-  let anyDefsChanged = false;
-  let dictModified = false;
+  let { hide = false }: Props = $props();
+
+  let checked: Set<string> = $state(new Set());
+  let selected: DictFile = $state();
+  let anyDefsChanged = $state(false);
+  let dictModified = $state(false);
 
   onMount(async () => {
     try {
@@ -78,10 +82,12 @@
     checked = new Set([...checked, name]);
   };
 
-  let viewingDict = null;
-  $: if (selected) {
-    viewingDict = loadDict(selected.Name);
-  }
+  let viewingDict = $state(null);
+  $effect(() => {
+    if (selected) {
+      viewingDict = loadDict(selected.Name);
+    }
+  });
 
   /**
    * Reloads the currently selected dictionary.
@@ -202,7 +208,7 @@
               {dict}
               {toggleChecked}
               selectDict={(dict) => selectDict(dict)}
-              selected={selected === dict}
+              selected={selected?.Name === dict.Name}
               checked={checked.has(dict.Name)}
               deleteDict={DeleteLocalDictFile}
               reloadDict={reloadSelectedDict}
@@ -269,7 +275,7 @@
         Nothing here yet. Generate dictionaries in the <a
           id="forge-link"
           href="#"
-          on:click={() => nav.set("gen")}>forge</a
+          onclick={() => nav.set("gen")}>forge</a
         >
       </p>
       <Anvil size="32" />

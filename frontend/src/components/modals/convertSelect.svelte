@@ -5,7 +5,7 @@
 
 <Basic>
   <select
-    on:input={(e) => {
+    oninput={(e) => {
       modalStore.set({ ...$modalStore, formData: e.currentTarget.value });
     }}
   >

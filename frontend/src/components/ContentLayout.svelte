@@ -1,12 +1,17 @@
 <script lang="ts">
-  export let hide = false;
-  // Makes the contentlayout component act more like a background, setting
-  // bg color transparent and allowing content to determine padding.
-  export let transparent = false;
+  interface Props {
+    hide?: boolean;
+    // Makes the contentlayout component act more like a background, setting
+    // bg color transparent and allowing content to determine padding.
+    transparent?: boolean;
+    children?: import("svelte").Snippet;
+  }
+
+  let { hide = false, transparent = false, children }: Props = $props();
 </script>
 
 <div class={`${hide && "hide"} ${transparent && "transparent"}`}>
-  <slot />
+  {@render children?.()}
 </div>
 
 <style>

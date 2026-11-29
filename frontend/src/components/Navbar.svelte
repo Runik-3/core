@@ -37,7 +37,7 @@
   <div id="tabs">
     <button
       class={`${$nav === "lib" ? "active" : ""} tab-btn`}
-      on:click={() => navigate("lib")}
+      onclick={() => navigate("lib")}
       ><Book
         size="20px"
         color={`${$nav === "lib" ? "var(--text)" : "var(--text-secondary)"}`}
@@ -46,7 +46,7 @@
     <button
       type="button"
       class={`${$nav === "gen" ? "active" : ""} tab-btn`}
-      on:click={() => navigate("gen")}
+      onclick={() => navigate("gen")}
       ><Anvil
         size="20px"
         color={`${$nav === "gen" ? "var(--text)" : "var(--text-secondary)"}`}
@@ -54,14 +54,14 @@
     >
     <button
       class={`${$nav === "conf" ? "active" : ""} tab-btn`}
-      on:click={() => navigate("conf")}
+      onclick={() => navigate("conf")}
       ><Cog
         size="20px"
         color={`${$nav === "conf" ? "var(--text)" : "var(--text-secondary)"}`}
       /><span>Settings</span></button
     >
   </div>
-  <button id="device-btn" on:click={handleDevice}>
+  <button id="device-btn" onclick={handleDevice}>
     <span>{$device.name ? `Device: ${$device.name}` : "Connect device"}</span>
   </button>
 </nav>

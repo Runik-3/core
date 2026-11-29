@@ -1,7 +1,6 @@
 <script lang="ts">
   import Ellipsis from "./icons/Ellipsis.svelte";
 
-  export let iconColor: string = "var(--text)";
 
   interface Item {
     label: string;
@@ -10,9 +9,14 @@
     iconProps?: { size: string; color: string };
   }
 
-  export let items: Item[];
-  let show = false;
-  let container: HTMLElement;
+  interface Props {
+    iconColor?: string;
+    items: Item[];
+  }
+
+  let { iconColor = "var(--text)", items }: Props = $props();
+  let show = $state(false);
+  let container: HTMLElement = $state();
 
   const toggle = () => (show = !show);
 
@@ -27,21 +31,21 @@
   };
 </script>
 
-<svelte:document on:click={handleClickOutside} />
+<svelte:document onclick={handleClickOutside} />
 <div bind:this={container} class="dropdown-container">
-  <button class="dropdown-button" on:click={toggle}>
+  <button class="dropdown-button" onclick={toggle}>
     <Ellipsis size="24px" color={iconColor} />
   </button>
   <ul hidden={!show} id="menu-items-container">
     {#each items as item}
       <li>
         <button
-          on:click={() => {
+          onclick={() => {
             item.action();
             show = false;
           }}
           ><div class="icon-container">
-            <svelte:component this={item.icon} {...item.iconProps} />
+            <item.icon {...item.iconProps} />
           </div>
           <span>{item.label}</span></button
         >
