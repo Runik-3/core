@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { run } from 'svelte/legacy';
-
   import type { Response } from "../types/response";
   import { WriteLocalDictionary } from "../../wailsjs/go/main/App";
   import Button from "./Button.svelte";
@@ -24,19 +22,20 @@
     dictData,
     anyDefsChanged = $bindable(),
     dictModified = $bindable(),
-    reloadDict
+    reloadDict,
   }: Props = $props();
 
-
   let search = $state("");
-  let definitionContainer: HTMLElement | null = $state(null)
+  let definitionContainer: HTMLElement | null = $state(null);
 
-  let lexicon: EditableDefinition[] = $state(dictData.Lexicon.map((def: Entry) => ({
-    initWord: def.Word,
-    initDefinition: def.Definition,
-    initSynonyms: def.Synonyms,
-    ...def,
-  })));
+  let lexicon: EditableDefinition[] = $state(
+    dictData.Lexicon.map((def: Entry) => ({
+      initWord: def.Word,
+      initDefinition: def.Definition,
+      initSynonyms: def.Synonyms,
+      ...def,
+    })),
+  );
 
   const saveEdits = async () => {
     if (anyDefsChanged || dictModified) {
@@ -84,10 +83,12 @@
   let newSynonymsInputVal = $state("");
   // Handle transformation between input and dict shapes
   // TODO: Svelte v5 use bind getter/setter
-  let newSynonyms = $derived(newSynonymsInputVal
-    .split("\n")
-    .map((syn) => syn.trim())
-    .filter((syn) => syn));
+  let newSynonyms = $derived(
+    newSynonymsInputVal
+      .split("\n")
+      .map((syn) => syn.trim())
+      .filter((syn) => !!syn),
+  );
 
   const addEntry = () => {
     if (newWord && newDefinition) {
@@ -124,6 +125,27 @@
     }
   };
 
+  /** Callback passed to entry rows to update their respective entries. */
+  const updateEntry = (
+    entry: EditableDefinition,
+    newVals: { word?: string; definition?: string; synonyms?: string },
+  ) => {
+    if (newVals.word !== undefined) {
+      entry.Word = newVals.word.trim();
+    }
+    if (newVals.definition !== undefined) {
+      entry.Definition = newVals.definition.trim();
+    }
+    if (newVals.synonyms !== undefined) {
+      // Synonyms come in as string of newline delimited values, split into
+      // array for lexicon compatibility.
+      entry.Synonyms = newVals.synonyms
+        .split("\n")
+        .map((syn) => syn.trim())
+        .filter((syn) => !!syn);
+    }
+  };
+
   const handleSearch = debounce(
     (
       e: Event & {
@@ -133,13 +155,13 @@
     ) => {
       search = e.target.value;
       currPage = 1;
-      definitionContainer.scrollTo({top: 0})
+      definitionContainer.scrollTo({ top: 0 });
     },
   );
 
   // Handle search filtering
-  let filteredDefs = $state(lexicon);
-  run(() => {
+  let filteredDefs = $derived(lexicon);
+  $effect(() => {
     // Prioritize word matches first, then synonyms and definitions.
     const matches = {
       word: [],
@@ -174,10 +196,11 @@
   let maxPages = $derived(Math.floor(filteredDefs.length / pageSize + 1));
 
   let pageStart = $derived((currPage - 1) * pageSize);
-  let pageEnd =
-    $derived(pageStart + pageSize < filteredDefs.length
+  let pageEnd = $derived(
+    pageStart + pageSize < filteredDefs.length
       ? pageStart + pageSize
-      : filteredDefs.length);
+      : filteredDefs.length,
+  );
   let page = $derived(filteredDefs.slice(pageStart, pageEnd));
 </script>
 
@@ -218,8 +241,13 @@
   <div bind:this={definitionContainer} id="dict-data">
     {#if Object.keys(filteredDefs).length}
       <ul>
-        {#each page as def (def.initWord)}
-          <DictDefinition {def} bind:anyDefsChanged {deleteEntry} />
+        {#each page as entry (entry.initWord)}
+          <DictDefinition
+            {entry}
+            bind:anyDefsChanged
+            {deleteEntry}
+            {updateEntry}
+          />
         {/each}
       </ul>
     {:else if search && !Object.keys(page).length}
@@ -244,13 +272,13 @@
               class="new-definition-input"
               bind:value={newSynonymsInputVal}
               placeholder="Synonyms: one per line"
-></textarea>
+            ></textarea>
           </div>
           <textarea
             bind:value={newDefinition}
             placeholder="Definition"
             class="new-definition-input"
-></textarea>
+          ></textarea>
         </div>
         <div class="button-container">
           <Button

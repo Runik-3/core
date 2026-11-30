@@ -1,21 +1,27 @@
 <script lang="ts">
-  import { run, stopPropagation } from 'svelte/legacy';
-
   import Edit from "./icons/Edit.svelte";
   import Check from "./icons/Check.svelte";
   import type { EditableDefinition } from "../types/dict";
   import Garbage from "./icons/Garbage.svelte";
 
   interface Props {
-    def: EditableDefinition;
+    entry: EditableDefinition;
     anyDefsChanged: boolean;
+    updateEntry: (
+      item: EditableDefinition,
+      newVals: { word?: string; definition?: string; synonyms?: string },
+    ) => void;
     deleteEntry: (w: string) => void;
   }
 
-  let { def = $bindable(), anyDefsChanged = $bindable(), deleteEntry }: Props = $props();
+  let {
+    entry = $bindable(),
+    anyDefsChanged = $bindable(),
+    updateEntry,
+    deleteEntry,
+  }: Props = $props();
 
   let editMode = $state(false);
-  let synonymInput = $state(def.Synonyms?.join("\n") || "");
 
   let clickOutsideContainer: HTMLElement = $state();
   const handleClickOutside = (e: MouseEvent) => {
@@ -32,24 +38,18 @@
     element.style.height = `${element.scrollHeight + 4}px`;
   };
 
-  let defChanged =
-    $derived(def.initWord !== def.Word ||
-    def.initDefinition !== def.Definition ||
-    (def.initSynonyms || []).join("|") !== (def.Synonyms || []).join("|"));
+  let defChanged = $derived(
+    entry.initWord !== entry.Word ||
+      entry.initDefinition !== entry.Definition ||
+      (entry.initSynonyms || []).join("|") !== (entry.Synonyms || []).join("|"),
+  );
 
-  run(() => {
+  $effect(() => {
     if (defChanged) {
       anyDefsChanged = true;
     } else {
       anyDefsChanged = false;
     }
-  });
-
-  run(() => {
-    def.Synonyms = synonymInput
-      .split("\n")
-      .map((syn) => syn.trim())
-      .filter((syn) => syn);
   });
 </script>
 
@@ -58,26 +58,35 @@
   {#if editMode}
     <textarea
       use:scaleTextareaHeight
-      oninput={(e) => scaleTextareaHeight(e.currentTarget)}
+      oninput={(e) => {
+        scaleTextareaHeight(e.currentTarget);
+        updateEntry(entry, { word: e.currentTarget.value });
+      }}
+      value={entry.Word}
       class="editable word"
-      bind:value={def.Word}
       placeholder="Word"
       rows="1"
-></textarea>
+    ></textarea>
     <textarea
       use:scaleTextareaHeight
-      oninput={(e) => scaleTextareaHeight(e.currentTarget)}
+      oninput={(e) => {
+        scaleTextareaHeight(e.currentTarget);
+        updateEntry(entry, { synonyms: e.currentTarget.value });
+      }}
+      value={entry.Synonyms.join("\n")}
       class="editable synonyms"
-      bind:value={synonymInput}
       placeholder="Synonyms: one per line"
-></textarea>
+    ></textarea>
     <textarea
       use:scaleTextareaHeight
-      oninput={(e) => scaleTextareaHeight(e.currentTarget)}
+      oninput={(e) => {
+        scaleTextareaHeight(e.currentTarget);
+        updateEntry(entry, { definition: e.currentTarget.value });
+      }}
       class="editable definition"
-      bind:value={def.Definition}
+      value={entry.Definition}
       placeholder="Definition"
-></textarea>
+    ></textarea>
     <div class="btn-container">
       <button
         onclick={() => {
@@ -91,21 +100,24 @@
       {#if defChanged}
         <span class="changed">*</span>
       {/if}
-      {def.Word}
+      {entry.Word}
     </span>
     <ul class="editable synonyms">
-      {#each def.Synonyms || [] as syn}
+      {#each entry.Synonyms || [] as syn}
         <li>{syn}</li>
       {/each}
     </ul>
-    <span class="editable definition">{def.Definition}</span>
+    <span class="editable definition">{entry.Definition}</span>
     <div class="btn-container">
       <!-- Stop propogation prevents click outside handling to prevent edits -->
       <button
-        onclick={stopPropagation(() => (editMode = true))}
+        onclick={(e) => {
+          e.stopPropagation();
+          editMode = true;
+        }}
         class="edit-btn"><Edit color="var(--text-secondary)" /></button
       >
-      <button onclick={() => deleteEntry(def.Word)} class="edit-btn"
+      <button onclick={() => deleteEntry(entry.Word)} class="edit-btn"
         ><Garbage color="var(--error)" size="14" /></button
       >
     </div>

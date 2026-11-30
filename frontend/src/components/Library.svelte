@@ -250,7 +250,7 @@
             <Loader />
           </div>
         {:then dict}
-        <!-- dict can be null here if selected has loaded -->
+          <!-- dict can be null here if selected has loaded -->
           {#if dict}
             <DictView
               bind:anyDefsChanged
