@@ -1,12 +1,12 @@
 <script lang="ts">
   import Edit from "./icons/Edit.svelte";
   import Check from "./icons/Check.svelte";
-  import type { EditableDefinition } from "../types/dict";
+  import type { EditableDefinition, ModifiedDict } from "../types/dict";
   import Garbage from "./icons/Garbage.svelte";
 
   interface Props {
     entry: EditableDefinition;
-    anyDefsChanged: boolean;
+    modified: ModifiedDict;
     updateEntry: (
       item: EditableDefinition,
       newVals: { word?: string; definition?: string; synonyms?: string },
@@ -16,7 +16,7 @@
 
   let {
     entry = $bindable(),
-    anyDefsChanged = $bindable(),
+    modified = $bindable(),
     updateEntry,
     deleteEntry,
   }: Props = $props();
@@ -46,9 +46,11 @@
 
   $effect(() => {
     if (defChanged) {
-      anyDefsChanged = true;
+      modified[entry.initWord] = "changed";
     } else {
-      anyDefsChanged = false;
+      if (modified[entry.initWord] === "changed") {
+        delete modified[entry.initWord];
+      }
     }
   });
 </script>
@@ -117,7 +119,7 @@
         }}
         class="edit-btn"><Edit color="var(--text-secondary)" /></button
       >
-      <button onclick={() => deleteEntry(entry.Word)} class="edit-btn"
+      <button onclick={() => deleteEntry(entry.initWord)} class="edit-btn"
         ><Garbage color="var(--error)" size="14" /></button
       >
     </div>

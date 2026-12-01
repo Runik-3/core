@@ -14,7 +14,7 @@
   import { onMount } from "svelte";
   import { device } from "../stores/device";
   import type { Response } from "../types/response";
-  import type { Dict, DictFile } from "../types/dict";
+  import type { Dict, DictFile, ModifiedDict } from "../types/dict";
   import Anvil from "./icons/Anvil.svelte";
   import { nav } from "../stores/nav";
   import { modalStore } from "../stores/modal";
@@ -31,8 +31,8 @@
 
   let checked: Set<string> = $state(new Set());
   let selected: DictFile = $state();
-  let anyDefsChanged = $state(false);
-  let dictModified = $state(false);
+  // Tracks edits to the dictionary
+  let modified = $state<ModifiedDict>({});
 
   onMount(async () => {
     try {
@@ -57,14 +57,13 @@
   };
 
   const selectDict = (dict: DictFile) => {
-    if (anyDefsChanged || dictModified) {
+    if (Object.keys(modified).length) {
       modalStore.set({
         title: "Unsaved changes",
         description: "You have unsaved changes to this dictionary.",
         dangerLabel: "Discard changes",
         dangerFn: () => {
-          anyDefsChanged = false;
-          dictModified = false;
+          modified = {};
           selected = dict;
         },
       });
@@ -101,11 +100,10 @@
       });
     } else {
       // Force a rerender from dict saved to disk
-      selected = selected;
+      viewingDict = loadDict(selected.Name);
     }
     // reset state
-    dictModified = false;
-    anyDefsChanged = false;
+    modified = {};
   };
 
   const sendDictsToDevice = async () => {
@@ -253,8 +251,7 @@
           <!-- dict can be null here if selected has loaded -->
           {#if dict}
             <DictView
-              bind:anyDefsChanged
-              bind:dictModified
+              bind:modified
               title={dict.title}
               dictData={dict.dictData}
               reloadDict={reloadSelectedDict}

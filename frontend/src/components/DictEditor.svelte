@@ -5,29 +5,33 @@
   import { debounce } from "../lib/debounce";
   import DictDefinition from "./DictEditorDefinition.svelte";
   import { notifications, Severity } from "../stores/notification";
-  import type { Dict, EditableDefinition, Entry } from "../types/dict";
+  import type {
+    Dict,
+    EditableDefinition,
+    Entry,
+    ModifiedDict,
+  } from "../types/dict";
   import Plus from "./icons/Plus.svelte";
   import { dict } from "../../wailsjs/go/models";
 
   interface Props {
     title: string;
     dictData: Dict;
-    anyDefsChanged: boolean; // Defs edited - bound a level higher
-    dictModified: boolean; // Defs added - bound a level higher
+    modified: ModifiedDict;
     reloadDict: () => void;
   }
 
-  let {
-    title,
-    dictData,
-    anyDefsChanged = $bindable(),
-    dictModified = $bindable(),
-    reloadDict,
-  }: Props = $props();
+  let { title, dictData, modified = $bindable(), reloadDict }: Props = $props();
 
   let search = $state("");
   let definitionContainer: HTMLElement | null = $state(null);
 
+  // TODO: This is a symptom of the switch to Svelte 5. There may be a simpler
+  // way to refactor this given the new reactivity model.
+  //
+  // Intentionally ignore `state_referenced_locally`, we want to capture the
+  // initial lexicon state
+  // svelte-ignore state_referenced_locally
   let lexicon: EditableDefinition[] = $state(
     dictData.Lexicon.map((def: Entry) => ({
       initWord: def.Word,
@@ -38,7 +42,7 @@
   );
 
   const saveEdits = async () => {
-    if (anyDefsChanged || dictModified) {
+    if (Object.keys(modified).length) {
       const res: Response<string> = await WriteLocalDictionary({
         Name: title,
         Lexicon: lexicon,
@@ -67,14 +71,17 @@
           initSynonyms: l.Synonyms,
         };
       });
-      anyDefsChanged = false;
-      dictModified = false;
+      modified = {};
     }
   };
 
   const deleteEntry = (word: string) => {
-    lexicon = lexicon.filter((entry) => entry.Word !== word);
-    dictModified = true;
+    lexicon = lexicon.filter((entry) => entry.initWord !== word);
+    if (modified[word] === "added") {
+      delete modified[word];
+    } else {
+      modified[word] = "deleted";
+    }
   };
 
   let addMode = $state(false);
@@ -101,10 +108,7 @@
         initSynonyms: newSynonyms,
       });
 
-      // Force a rerender to show new word in entry list
-      lexicon = lexicon;
-
-      dictModified = true;
+      modified[newWord] = "added";
       notifications.addNotification({
         message: `${newWord} successfully added to dictionary!`,
         severity: Severity.success,
@@ -242,12 +246,7 @@
     {#if Object.keys(filteredDefs).length}
       <ul>
         {#each page as entry (entry.initWord)}
-          <DictDefinition
-            {entry}
-            bind:anyDefsChanged
-            {deleteEntry}
-            {updateEntry}
-          />
+          <DictDefinition {entry} bind:modified {deleteEntry} {updateEntry} />
         {/each}
       </ul>
     {:else if search && !Object.keys(page).length}
@@ -301,7 +300,7 @@
         {pageStart + 1}-{pageEnd} of {lexicon.length} entries
       </div>
     </div>
-    {#if anyDefsChanged || dictModified}
+    {#if Object.keys(modified).length}
       <div id="dict-buttons">
         <Button onClick={() => reloadDict()} maxWidth type="secondary" small
           >Discard changes</Button
