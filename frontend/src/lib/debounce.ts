@@ -1,4 +1,8 @@
 export function debounce<T>(
+  callback: (...args: unknown[]) => T,
+): (...args: unknown[]) => T;
+
+export function debounce<T>(
   callback: (...args: unknown[]) => Promise<T>,
 ): (...args: unknown[]) => Promise<T>;
 

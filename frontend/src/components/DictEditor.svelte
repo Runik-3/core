@@ -129,24 +129,24 @@
     }
   };
 
-  /** Callback passed to entry rows to update their respective entries. */
+  /**
+   * Callback passed to entry rows to update their respective entries. Gets
+   * called on every input in the editor.
+   */
   const updateEntry = (
     entry: EditableDefinition,
     newVals: { word?: string; definition?: string; synonyms?: string },
   ) => {
     if (newVals.word !== undefined) {
-      entry.Word = newVals.word.trim();
+      entry.Word = newVals.word;
     }
     if (newVals.definition !== undefined) {
-      entry.Definition = newVals.definition.trim();
+      entry.Definition = newVals.definition;
     }
     if (newVals.synonyms !== undefined) {
       // Synonyms come in as string of newline delimited values, split into
       // array for lexicon compatibility.
-      entry.Synonyms = newVals.synonyms
-        .split("\n")
-        .map((syn) => syn.trim())
-        .filter((syn) => !!syn);
+      entry.Synonyms = newVals.synonyms.split("\n").filter((syn) => !!syn);
     }
   };
 

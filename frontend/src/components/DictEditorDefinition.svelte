@@ -25,6 +25,13 @@
 
   let clickOutsideContainer: HTMLElement = $state();
   const handleClickOutside = (e: MouseEvent) => {
+    // Blur any focused fields since entry sanitization occurs on blur.
+    if (
+      document.activeElement instanceof HTMLTextAreaElement ||
+      document.activeElement instanceof HTMLInputElement
+    ) {
+      document.activeElement.blur();
+    }
     if (!editMode) {
       return;
     }
@@ -45,7 +52,13 @@
   );
 
   $effect(() => {
-    if (defChanged) {
+    // Don't update any entries already in the modified object, we don't want
+    // to risk changing "deleted" or "added" to "changed".
+    if (
+      defChanged &&
+      modified[entry.initWord] !== "added" &&
+      modified[entry.initWord] !== "deleted"
+    ) {
       modified[entry.initWord] = "changed";
     } else {
       if (modified[entry.initWord] === "changed") {
@@ -64,6 +77,9 @@
         scaleTextareaHeight(e.currentTarget);
         updateEntry(entry, { word: e.currentTarget.value });
       }}
+      onblur={(e) => {
+        updateEntry(entry, { word: e.currentTarget.value.trim() });
+      }}
       value={entry.Word}
       class="editable word"
       placeholder="Word"
@@ -75,6 +91,14 @@
         scaleTextareaHeight(e.currentTarget);
         updateEntry(entry, { synonyms: e.currentTarget.value });
       }}
+      onblur={(e) => {
+        // Clean whitespace from each synonym
+        const cleanedSynonyms = e.currentTarget.value
+          .split("\n")
+          .map((syn) => syn.trim())
+          .join("\n");
+        updateEntry(entry, { synonyms: cleanedSynonyms });
+      }}
       value={entry.Synonyms.join("\n")}
       class="editable synonyms"
       placeholder="Synonyms: one per line"
@@ -84,6 +108,9 @@
       oninput={(e) => {
         scaleTextareaHeight(e.currentTarget);
         updateEntry(entry, { definition: e.currentTarget.value });
+      }}
+      onblur={(e) => {
+        updateEntry(entry, { definition: e.currentTarget.value.trim() });
       }}
       class="editable definition"
       value={entry.Definition}
