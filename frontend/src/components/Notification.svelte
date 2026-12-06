@@ -10,7 +10,7 @@
   import Error from "./icons/Error.svelte";
   import Success from "./icons/Success.svelte";
   import Link from "./icons/Link.svelte";
-  import { BrowserOpenURL } from "../../wailsjs/runtime/runtime"
+  import { Browser } from "@wailsio/runtime"
 
   interface Props {
     notification: Notification;
@@ -48,7 +48,7 @@
     </div>
     {notification?.message}
     {#if notification?.externalLink}
-      <a class="external-link-btn" href="#" onclick={() => BrowserOpenURL(notification.externalLink)}><Link color='var(--text-secondary)' /></a> 
+      <a class="external-link-btn" href="#" onclick={() => Browser.OpenURL(notification.externalLink)}><Link color='var(--text-secondary)' /></a> 
     {/if}
   </div>
   <button

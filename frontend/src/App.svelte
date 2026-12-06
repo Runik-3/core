@@ -8,7 +8,7 @@
   import { modalStore } from "./stores/modal";
   import { Severity, notifications } from "./stores/notification";
   import { onMount } from "svelte";
-  import { CheckForUpdate } from "../wailsjs/go/main/App";
+  import { CheckForUpdate } from "../bindings/github.com/runik-3/core/appservice";
   import Configuration from "./components/Configuration.svelte";
 
   const runikDownloadLink =  "https://runik.app/download"

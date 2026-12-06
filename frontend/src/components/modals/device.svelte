@@ -2,7 +2,7 @@
   import Basic from "./basic.svelte";
   import { device } from "../../stores/device";
   import DictListItem from "../DictListItem.svelte";
-  import { DeleteDeviceDictFile } from "../../../wailsjs/go/main/App";
+  import { DeleteDeviceDictFile } from "../../../bindings/github.com/runik-3/core/appservice";
 </script>
 
 <Basic>

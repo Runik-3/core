@@ -1,6 +1,9 @@
 <script lang="ts">
   import { Severity, notifications } from "../stores/notification";
-  import { BuildDictionary, GetWikiDetails } from "../../wailsjs/go/main/App";
+  import {
+    BuildDictionary,
+    GetWikiDetails,
+  } from "../../bindings/github.com/runik-3/core/appservice";
   import ContentLayout from "./ContentLayout.svelte";
   import Button from "./Button.svelte";
   import Loader from "./Loader.svelte";
@@ -8,7 +11,7 @@
   import type { Response } from "../types/response";
   import type { WikiInfo } from "../types/wikiInfo";
   import InfoPopover from "./InfoPopover.svelte";
-  import { EventsOn } from "../../wailsjs/runtime/runtime";
+  import { Events } from "@wailsio/runtime";
 
   interface Props {
     hide?: boolean;
@@ -92,19 +95,19 @@
   };
 
   // Handle update load string based on progress
-  EventsOn("progressUpdate", ({ Processed }) => {
-    loadString = `${Processed} definitions processed...`;
+  Events.On("progressUpdate", ({ data }) => {
+    loadString = `${data.Processed} definitions processed...`;
   });
 </script>
 
 <ContentLayout {hide}>
   <h2>Dictionary Forge</h2>
   <div class="input-container">
-    <label for="wiki-input"
-      ><strong>Wiki Url</strong><InfoPopover
-        >The URL linking to the wiki you wish to use for dictionary generation.
-        It's best to provide a main page link or direct api endpoint.</InfoPopover
-      >
+    <label for="wiki-input">
+      <strong>Wiki Url</strong><InfoPopover>
+        The URL linking to the wiki you wish to use for dictionary generation.
+        It's best to provide a main page link or direct api endpoint.
+      </InfoPopover>
     </label>
     <form id="search" action="">
       <input
@@ -116,22 +119,24 @@
       <Button
         disabled={loading}
         onClick={(e) => {
-          e.preventDefault()
+          e.preventDefault();
           wikiDetails(url);
         }}
-        small>Find</Button
+        small
       >
+        Find
+      </Button>
     </form>
   </div>
 
   <div class="input-container depth-container">
-    <label for="depth-input"
-      ><strong>Depth</strong><InfoPopover
-        >The number of sentences that make up each definition. The recommended
+    <label for="depth-input">
+      <strong>Depth</strong><InfoPopover>
+        The number of sentences that make up each definition. The recommended
         value is 2 or 3 to provide enough context while avoiding unexpected
-        spoilers.</InfoPopover
-      ></label
-    ><input id="depth-input" type="number" bind:value={depth} />
+        spoilers.
+      </InfoPopover>
+    </label><input id="depth-input" type="number" bind:value={depth} />
   </div>
 
   {#if loading}
@@ -149,16 +154,16 @@
       </p>
       <p class="info-line">
         <strong>Entries:</strong> ~{wikiInfo?.Articles}
-        <InfoPopover
-          >This number is an estimate, not all wiki pages result in valid
-          dictionary entries.</InfoPopover
-        >
+        <InfoPopover>
+          This number is an estimate, not all wiki pages result in valid
+          dictionary entries.
+        </InfoPopover>
       </p>
       <p class="info-line"><strong>Language:</strong> {wikiInfo?.Lang}</p>
     </div>
-    <Button small disabled={loading} onClick={() => buildDict(url)}
-      >Generate</Button
-    >
+    <Button small disabled={loading} onClick={() => buildDict(url)}>
+      Generate
+    </Button>
     <div class="info-block">
       {#if wikiInfo.Languages.length > 0}
         <details>
@@ -168,8 +173,9 @@
               <p>
                 {lang.autonym || lang.lang}
               </p>
-              <Button small onClick={() => buildDict(lang.url)}>Generate</Button
-              >
+              <Button small onClick={() => buildDict(lang.url)}>
+                Generate
+              </Button>
             </div>
           {/each}
         </details>

@@ -2,7 +2,7 @@
   import { modalStore } from "../../stores/modal";
   import Basic from "./basic.svelte";
   import type { DictFile } from "../../types/dict";
-  import { ReadLocalDictionary } from "../../../wailsjs/go/main/App";
+  import { ReadLocalDictionary } from "../../../bindings/github.com/runik-3/core/appservice";
   import Loader from "../Loader.svelte";
 
   const { formData } = $modalStore;

@@ -1,7 +1,7 @@
 import type { DictFile } from "../types/dict";
 import type { Response } from "../types/response";
 import { writable } from "svelte/store";
-import { GetDeviceDictionaries, ClearDevice } from "../../wailsjs/go/main/App"
+import { GetDeviceDictionaries, ClearDevice } from "../../bindings/github.com/runik-3/core/appservice"
 
 export interface Device {
   name: string;

@@ -4,7 +4,7 @@
   import Anvil from "./icons/Anvil.svelte";
   import Book from "./icons/Book.svelte";
   import Cog from "./icons/Cog.svelte";
-  import { SelectDevice } from "../../wailsjs/go/main/App";
+  import { SelectDevice } from "../../bindings/github.com/runik-3/core/appservice";
   import type { Device as DeviceType } from "../types/device";
   import type { Response } from "../types/response";
   import { notifications, Severity } from "../stores/notification";

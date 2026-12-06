@@ -12,15 +12,14 @@ import (
 	c "github.com/runik-3/core/core"
 	dev "github.com/runik-3/core/device"
 
-	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 //go:embed version
 var version string
 
-// App struct
-type App struct {
-	ctx context.Context
+type AppService struct {
+	app *application.App
 	// store app config files
 	runikDir string
 	// store raw dictionary files
@@ -30,31 +29,21 @@ type App struct {
 	config c.Config
 }
 
-// NewApp creates a new App application struct
-func NewApp() *App {
-	return &App{}
-}
-
-// Based on GNOME design standard https://developer.gnome.org/hig/guidelines/adaptive.html
-const MIN_WIDTH = 1024
-const MIN_HEIGHT = 600
-
-// startup is called when the app starts. The context is saved
-// so we can call the runtime methods
-func (a *App) startup(ctx context.Context) {
-	a.ctx = ctx
-	runtime.WindowSetMinSize(ctx, MIN_WIDTH, MIN_HEIGHT)
-
+// Startup is called when the app starts. The context is saved so we can call
+// the runtime methods
+func (a *AppService) ServiceStartup(ctx context.Context, options application.ServiceOptions) error {
 	a.checkAppConfigDirExistsIfNotCreate()
+	return nil
 }
 
 // pull out into config.go
-func (a *App) checkAppConfigDirExistsIfNotCreate() {
+func (a *AppService) checkAppConfigDirExistsIfNotCreate() {
 	configDir := c.GetUserConfigDir()
 
 	a.runikDir = filepath.Join(configDir, "runik")
 	a.dictionaryDir = filepath.Join(a.runikDir, "dictionaries")
 
+	fmt.Println("CALLED CONFIG", a.runikDir, a.dictionaryDir)
 	c.MkdirIfNotExists(a.runikDir)
 	c.MkdirIfNotExists(a.dictionaryDir)
 
@@ -65,7 +54,7 @@ func (a *App) checkAppConfigDirExistsIfNotCreate() {
 	a.config = config
 }
 
-func (a *App) GetConfig() c.Response[c.Config] {
+func (a *AppService) GetConfig() c.Response[c.Config] {
 	config, err := c.GetOrCreateConfig(a.runikDir)
 	if err != nil {
 		return c.Response[c.Config]{Data: c.Config{}, Error: fmt.Sprintf("There was an error fetching configuration: %s", err.Error())}
@@ -74,7 +63,7 @@ func (a *App) GetConfig() c.Response[c.Config] {
 	return c.Response[c.Config]{Data: config, Error: ""}
 }
 
-func (a *App) SetConfig(config c.Config) c.Response[string] {
+func (a *AppService) SetConfig(config c.Config) c.Response[string] {
 	err := c.UpdateConfig(a.runikDir, config)
 	if err != nil {
 		return c.Response[string]{Data: "", Error: fmt.Sprintf("There was an issue saving configuration: %s", err.Error())}
@@ -84,16 +73,16 @@ func (a *App) SetConfig(config c.Config) c.Response[string] {
 	return c.Response[string]{Data: "", Error: ""}
 }
 
-func (a *App) CheckForUpdate() bool {
+func (a *AppService) CheckForUpdate() bool {
 	return c.UpdateAvailable(version)
 }
 
-func (a *App) GetVersion() c.Response[string] {
-	return c.Response[string]{Data: version, Error: "" }
+func (a *AppService) GetVersion() c.Response[string] {
+	return c.Response[string]{Data: version, Error: ""}
 }
 
-func (a *App) SelectDevice() c.Response[dev.Device] {
-	deviceDir := a.selectDirectory(runtime.OpenDialogOptions{})
+func (a *AppService) SelectDevice() c.Response[dev.Device] {
+	deviceDir := a.selectDirectory()
 
 	// Nothing selected
 	if deviceDir == "" {
@@ -113,12 +102,16 @@ func (a *App) SelectDevice() c.Response[dev.Device] {
 	return c.Response[dev.Device]{Data: a.device, Error: ""}
 }
 
-func (a *App) ClearDevice() {
+func (a *AppService) ClearDevice() {
 	a.device = nil
 }
 
-func (a *App) selectDirectory(options runtime.OpenDialogOptions) string {
-	dirPath, err := runtime.OpenDirectoryDialog(a.ctx, options)
+func (a *AppService) selectDirectory() string {
+	dirPath, err := a.app.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+		CanChooseFiles:       false,
+		CanChooseDirectories: true,
+	}).PromptForSingleSelection()
+
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -126,8 +119,12 @@ func (a *App) selectDirectory(options runtime.OpenDialogOptions) string {
 	return dirPath
 }
 
-func (a *App) SelectFile(options runtime.OpenDialogOptions) c.Response[string] {
-	filePath, err := runtime.OpenFileDialog(a.ctx, options)
+func (a *AppService) SelectFile() c.Response[string] {
+	filePath, err := a.app.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+		CanChooseFiles:       true,
+		CanChooseDirectories: false,
+	}).PromptForSingleSelection()
+
 	if err != nil {
 		return c.Response[string]{Data: "", Error: "There was an issue selecting the file"}
 	}
@@ -140,11 +137,11 @@ type GeneratorProgress struct {
 }
 
 // Sends generator progress to frontend
-func (a *App) emitProgress(processed int, total int) {
-	runtime.EventsEmit(a.ctx, "progressUpdate", GeneratorProgress{Processed: processed, Total: total})
+func (a *AppService) emitProgress(processed int, total int) {
+	a.app.Event.Emit("progressUpdate", GeneratorProgress{Processed: processed, Total: total})
 }
 
-func (a *App) GetWikiDetails(wikiUrl string) c.Response[wikibot.WikiDetails] {
+func (a *AppService) GetWikiDetails(wikiUrl string) c.Response[wikibot.WikiDetails] {
 	details, err := wikibot.GetWikiDetails(wikiUrl)
 	if err != nil {
 		return c.Response[wikibot.WikiDetails]{Data: wikibot.WikiDetails{}, Error: err.Error()}

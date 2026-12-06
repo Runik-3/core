@@ -3,10 +3,7 @@ package main
 import (
 	"embed"
 
-	"github.com/wailsapp/wails/v2"
-	"github.com/wailsapp/wails/v2/pkg/options"
-	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
-	"github.com/wailsapp/wails/v2/pkg/options/linux"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 //go:embed all:frontend/dist
@@ -16,28 +13,30 @@ var assets embed.FS
 var icon []byte
 
 func main() {
-	// Create an instance of the app structure
-	app := NewApp()
+	app := application.New(
+		application.Options{
+			Name: "",
+			Services: []application.Service{
+				application.NewService(&AppService{}),
+			},
+			Assets: application.AssetOptions{
+				Handler: application.AssetFileServerFS(assets),
+			},
+		},
+	)
 
-	// Create application with options
-	err := wails.Run(&options.App{
-		Title:  "runik",
+	app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Title:  "Runik",
 		Width:  1024,
 		Height: 768,
-		AssetServer: &assetserver.Options{
-			Assets: assets,
-		},
-		BackgroundColour: &options.RGBA{R: 27, G: 38, B: 54, A: 1},
-		OnStartup:        app.startup,
-		Bind: []interface{}{
-			app,
-		},
-		Linux: &linux.Options{
-			Icon:        icon,
-			ProgramName: "runik",
-		},
+		// Based on GNOME design standard https://developer.gnome.org/hig/guidelines/adaptive.html
+		MinWidth:         1024,
+		MinHeight:        600,
+		BackgroundColour: application.RGBA{Red: 27, Green: 38, Blue: 54, Alpha: 1},
+		Linux:            application.LinuxWindow{Icon: icon},
 	})
 
+	err := app.Run()
 	if err != nil {
 		println("Error:", err.Error())
 	}

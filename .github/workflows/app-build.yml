@@ -42,7 +42,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-
+      
+      # TODO: UPDATE WAILS v3
       # install and setup wails
       - name: Install Wails
         run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1

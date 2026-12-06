@@ -7,13 +7,12 @@
     SelectFile,
     SetConfig,
     GetVersion,
-  } from "../../wailsjs/go/main/App";
+  } from "../../bindings/github.com/runik-3/core/appservice";
   import type { Response } from "../types/response";
   import type { Config } from "../types/config";
   import { notifications, Severity } from "../stores/notification";
   import { onMount } from "svelte";
   import { debounce } from "../lib/debounce";
-  import { frontend } from "../../wailsjs/go/models";
 
   interface Props {
     hide?: boolean;
@@ -42,9 +41,7 @@
   });
 
   const handleSelectFile = async () => {
-    const res: Response<string> = await SelectFile(
-      new frontend.OpenDialogOptions(),
-    );
+    const res: Response<string> = await SelectFile();
     if (res.Error) {
       notifications.addNotification({
         message: res.Error,

@@ -8,7 +8,7 @@
     ExportDictionaries,
     ReadLocalDictionary,
     SelectDevice,
-  } from "../../wailsjs/go/main/App";
+  } from "../../bindings/github.com/runik-3/core/appservice";
   import DictListItem from "./DictListItem.svelte";
   import ContentLayout from "./ContentLayout.svelte";
   import { onMount } from "svelte";

@@ -11,11 +11,10 @@ import (
 	d "github.com/runik-3/builder/dict"
 	"github.com/runik-3/core/convert"
 	c "github.com/runik-3/core/core"
-	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // Handles name collisions -- does not count case sensitivity
-func (a *App) handleNameCollisions(dictName string, caseSensitive bool, isDevice bool) error {
+func (a *AppService) handleNameCollisions(dictName string, caseSensitive bool, isDevice bool) error {
 	var dicts c.Response[[]c.File]
 	if isDevice {
 		dicts = a.GetDeviceDictionaries()
@@ -41,7 +40,7 @@ func (a *App) handleNameCollisions(dictName string, caseSensitive bool, isDevice
 	return nil
 }
 
-func (a *App) BuildDictionary(wikiUrl string, name string, depth int, format string) c.Response[d.Dict] {
+func (a *AppService) BuildDictionary(wikiUrl string, name string, depth int, format string) c.Response[d.Dict] {
 	// handle name collisions
 	err := a.handleNameCollisions(name, false, false)
 	if err != nil {
@@ -62,7 +61,7 @@ func (a *App) BuildDictionary(wikiUrl string, name string, depth int, format str
 	return c.Response[d.Dict]{Data: dict, Error: ""}
 }
 
-func (a *App) InstallDictionaries(dictFiles []string) c.Response[string] {
+func (a *AppService) InstallDictionaries(dictFiles []string) c.Response[string] {
 	// handle name collisions
 	for _, fileName := range dictFiles {
 		dictName := strings.Split(fileName, ".json")[0]
@@ -86,8 +85,8 @@ func (a *App) InstallDictionaries(dictFiles []string) c.Response[string] {
 	return c.Response[string]{Data: "Install successful", Error: ""}
 }
 
-func (a *App) ExportDictionaries(dictType string, dicts []string) c.Response[string] {
-	outDir := a.selectDirectory(runtime.OpenDialogOptions{})
+func (a *AppService) ExportDictionaries(dictType string, dicts []string) c.Response[string] {
+	outDir := a.selectDirectory()
 	if outDir == "" {
 		return c.Response[string]{Data: "", Error: "No export destination selected."}
 	}
@@ -105,7 +104,6 @@ func (a *App) ExportDictionaries(dictType string, dicts []string) c.Response[str
 
 		case "mobi":
 			_, err = convert.KindleMobi(dictPath, outDir, a.runikDir, a.config.KindlegenPath)
-
 		default:
 			return c.Response[string]{Data: "", Error: fmt.Sprintf("%s is not a valid dictionary format", dictType)}
 		}
@@ -118,7 +116,7 @@ func (a *App) ExportDictionaries(dictType string, dicts []string) c.Response[str
 	return c.Response[string]{Data: "Export successful", Error: ""}
 }
 
-func (a *App) GetLocalDictionaries() c.Response[[]c.File] {
+func (a *AppService) GetLocalDictionaries() c.Response[[]c.File] {
 	files, err := c.GetFilesFromPath(a.dictionaryDir)
 	if err != nil {
 		return c.Response[[]c.File]{Data: []c.File{}, Error: err.Error()}
@@ -134,7 +132,7 @@ func (a *App) GetLocalDictionaries() c.Response[[]c.File] {
 	return c.Response[[]c.File]{Data: localDicts, Error: ""}
 }
 
-func (a *App) GetDeviceDictionaries() c.Response[[]c.File] {
+func (a *AppService) GetDeviceDictionaries() c.Response[[]c.File] {
 	// if no device connected, do no work and return empty with no error
 	if a.device == nil || a.device.GetPath() == "" {
 		return c.Response[[]c.File]{Data: []c.File{}, Error: ""}
@@ -148,7 +146,7 @@ func (a *App) GetDeviceDictionaries() c.Response[[]c.File] {
 	return c.Response[[]c.File]{Data: deviceDicts, Error: ""}
 }
 
-func (a *App) ReadLocalDictionary(name string) c.Response[d.Dict] {
+func (a *AppService) ReadLocalDictionary(name string) c.Response[d.Dict] {
 	path := filepath.Join(a.dictionaryDir, name)
 
 	data, err := os.ReadFile(path)
@@ -166,7 +164,7 @@ func (a *App) ReadLocalDictionary(name string) c.Response[d.Dict] {
 dictName: the current dict name including extension
 newName: raw name not including extension (eg. .json)
 */
-func (a *App) RenameLocalDictionary(dictName string, newName string) c.Response[string] {
+func (a *AppService) RenameLocalDictionary(dictName string, newName string) c.Response[string] {
 	// Handle collisions
 	// - allow for case-changes (eg. stardust.json -> Stardust.json)
 	// - prevent overwriting existing dictionaries
@@ -201,7 +199,7 @@ func (a *App) RenameLocalDictionary(dictName string, newName string) c.Response[
 	return c.Response[string]{Data: newPath, Error: ""}
 }
 
-func (a *App) WriteLocalDictionary(dict d.Dict) c.Response[string] {
+func (a *AppService) WriteLocalDictionary(dict d.Dict) c.Response[string] {
 	// TODO: validate dictionary
 	path, err := dict.Write(a.dictionaryDir, "json")
 	if err != nil {
@@ -210,7 +208,7 @@ func (a *App) WriteLocalDictionary(dict d.Dict) c.Response[string] {
 	return c.Response[string]{Data: path, Error: ""}
 }
 
-func (a *App) DeleteLocalDictFile(name string) c.Response[string] {
+func (a *AppService) DeleteLocalDictFile(name string) c.Response[string] {
 	dictFilePath := filepath.Join(a.dictionaryDir, name)
 	err := os.Remove(dictFilePath)
 	if err != nil {
@@ -219,7 +217,7 @@ func (a *App) DeleteLocalDictFile(name string) c.Response[string] {
 	return c.Response[string]{Data: "", Error: ""}
 }
 
-func (a *App) DeleteDeviceDictFile(name string) c.Response[string] {
+func (a *AppService) DeleteDeviceDictFile(name string) c.Response[string] {
 	if a.device == nil || a.device.GetPath() == "" {
 		return c.Response[string]{Data: "", Error: "No device connected"}
 	}

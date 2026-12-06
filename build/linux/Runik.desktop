@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Runik
+Exec=Runik
+Icon=Runik
+Categories=Development;
+Terminal=false
+Keywords=wails
+Version=1.0
+StartupNotify=false

@@ -6,7 +6,7 @@
   import type { Response } from "../types/response";
   import { device } from "../stores/device";
   import { modalStore } from "../stores/modal";
-  import { RenameLocalDictionary } from "../../wailsjs/go/main/App";
+  import { RenameLocalDictionary } from "../../bindings/github.com/runik-3/core/appservice";
   import Dropdown from "./Dropdown.svelte";
   import Edit from "./icons/Edit.svelte";
   import Info from "./icons/Info.svelte";

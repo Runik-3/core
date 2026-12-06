@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Response } from "../types/response";
-  import { WriteLocalDictionary } from "../../wailsjs/go/main/App";
+  import { WriteLocalDictionary } from "../../bindings/github.com/runik-3/core/appservice";
   import Button from "./Button.svelte";
   import { debounce } from "../lib/debounce";
   import DictDefinition from "./DictEditorDefinition.svelte";
@@ -12,7 +12,7 @@
     ModifiedDict,
   } from "../types/dict";
   import Plus from "./icons/Plus.svelte";
-  import { dict } from "../../wailsjs/go/models";
+  import { type Dict as RunikDict } from "../../bindings/github.com/runik-3/builder/dict/models";
 
   interface Props {
     title: string;
@@ -48,7 +48,7 @@
         Lexicon: lexicon,
         ApiUrl: dictData.ApiUrl,
         Lang: dictData.Lang,
-      } as unknown as dict.Dict); // FIXME: wails types are incompatible
+      } as unknown as RunikDict); // FIXME: wails types are incompatible
 
       if (res.Error) {
         notifications.addNotification({

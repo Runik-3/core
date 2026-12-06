@@ -1,6 +1,6 @@
 .PHONY: build
 build:
-	@wails build
+	@wails3 build
 
 .PHONY: build-flatpak
 build-flatpak:
@@ -10,9 +10,10 @@ build-flatpak:
 
 .PHONY: dev
 dev:
-	@wails dev
+	@wails3 dev
 
 # Linux-specific tags and env
 .PHONY: dev-linux
 dev-linux:
-	@WEBKIT_DISABLE_DMABUF_RENDERER=1 wails dev -tags webkit2_41
+	# TODO: can this go away with wails3?
+	@WEBKIT_DISABLE_DMABUF_RENDERER=1 wails3 dev
