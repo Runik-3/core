@@ -1,16 +1,16 @@
 {
 	"fixed": {
-		"file_version": "0.1.0",
-		"product_version": "0.1.0"
+		"file_version": "0.0.1",
+		"product_version": "0.0.1"
 	},
 	"info": {
 		"0409": {
-			"FileVersion": "0.1.0",
-			"ProductVersion": "0.1.0",
-			"CompanyName": "My Company",
-			"FileDescription": "A Runik application",
-			"LegalCopyright": "© 2026, My Company",
-			"ProductName": "My Product",
+			"FileVersion": "0.0.1",
+			"ProductVersion": "0.0.1",
+			"CompanyName": "Runik",
+			"FileDescription": "Generate and manage custom ereader dictionaries for fictional worlds.",
+			"LegalCopyright": "© now, My Company",
+			"ProductName": "Runik",
 			"Comments": "This is a comment"
 		}
 	}

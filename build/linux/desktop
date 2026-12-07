@@ -1,13 +1,13 @@
 [Desktop Entry]
 Version=1.0
-Name=My Product
-Comment=A Runik application
+Name=Runik
+Comment=Generate and manage custom ereader dictionaries for fictional worlds.
 # The Exec line includes %u to pass the URL to the application
-Exec=/usr/local/bin/runik %u
+Exec=/usr/local/bin/Runik %u
 Terminal=false
 Type=Application
-Icon=runik
+Icon=Runik
 Categories=Utility;
-StartupWMClass=runik
+StartupWMClass=Runik
 
  

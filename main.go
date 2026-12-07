@@ -15,7 +15,9 @@ var icon []byte
 func main() {
 	app := application.New(
 		application.Options{
-			Name: "",
+			Name:        "Runik",
+			Description: "Generate and manage custom ereader dictionaries for fictional worlds.",
+			Icon: icon,
 			Services: []application.Service{
 				application.NewService(&AppService{}),
 			},
