@@ -19,7 +19,6 @@ import (
 var version string
 
 type AppService struct {
-	app *application.App
 	// store app config files
 	runikDir string
 	// store raw dictionary files
@@ -43,7 +42,6 @@ func (a *AppService) checkAppConfigDirExistsIfNotCreate() {
 	a.runikDir = filepath.Join(configDir, "runik")
 	a.dictionaryDir = filepath.Join(a.runikDir, "dictionaries")
 
-	fmt.Println("CALLED CONFIG", a.runikDir, a.dictionaryDir)
 	c.MkdirIfNotExists(a.runikDir)
 	c.MkdirIfNotExists(a.dictionaryDir)
 
@@ -107,7 +105,8 @@ func (a *AppService) ClearDevice() {
 }
 
 func (a *AppService) selectDirectory() string {
-	dirPath, err := a.app.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+	app := application.Get()
+	dirPath, err := app.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
 		CanChooseFiles:       false,
 		CanChooseDirectories: true,
 	}).PromptForSingleSelection()
@@ -120,12 +119,11 @@ func (a *AppService) selectDirectory() string {
 }
 
 func (a *AppService) SelectFile() c.Response[string] {
-	filePath, err := a.app.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
-		CanChooseFiles:       true,
-		CanChooseDirectories: false,
-	}).PromptForSingleSelection()
+	app := application.Get()
+	filePath, err := app.Dialog.OpenFile().PromptForSingleSelection()
 
 	if err != nil {
+		fmt.Errorf("Test %s", err.Error())
 		return c.Response[string]{Data: "", Error: "There was an issue selecting the file"}
 	}
 	return c.Response[string]{Data: filePath, Error: ""}
@@ -138,7 +136,8 @@ type GeneratorProgress struct {
 
 // Sends generator progress to frontend
 func (a *AppService) emitProgress(processed int, total int) {
-	a.app.Event.Emit("progressUpdate", GeneratorProgress{Processed: processed, Total: total})
+	app := application.Get()
+	app.Event.Emit("progressUpdate", GeneratorProgress{Processed: processed, Total: total})
 }
 
 func (a *AppService) GetWikiDetails(wikiUrl string) c.Response[wikibot.WikiDetails] {
