@@ -12,8 +12,7 @@ build-flatpak:
 dev:
 	@wails3 dev
 
-# Linux-specific tags and env
-.PHONY: dev-linux
-dev-linux:
-	# TODO: can this go away with wails3?
-	@WEBKIT_DISABLE_DMABUF_RENDERER=1 wails3 dev
+# Used to update build assets when project config data changes.
+.PHONY: update-assets
+update-assets:
+	@wails3 task common:update:build-assets

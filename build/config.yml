@@ -2,7 +2,6 @@
 # When you update `info` or `fileAssociations`, run `wails3 task common:update:build-assets` to update the assets.
 # Note that this will overwrite any changes you have made to the assets.
 version: '3'
-
 # This information is used to generate the build assets.
 info:
   companyName: "Runik"
@@ -10,11 +9,10 @@ info:
   productIdentifier: "app.runik.runik" # The unique product identifier
   description: "Generate and manage custom ereader dictionaries for fictional worlds." # The application description
   # TODO: We manage our own version -- use the --productVersion build flag instead?
-  version: "0.0.1" # The application version
+  version: "0.3.3" # The application version
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
   #                               # Should match the name of your .icon file without the extension
   #                               # If not set and Assets.car exists, defaults to "appicon"
-
 # iOS build configuration (uncomment to customise iOS project generation)
 # Note: Keys under `ios` OVERRIDE values under `info` when set.
 # ios:
@@ -65,7 +63,6 @@ dev_mode:
     - cmd: wails3 task run
       type: primary
       exit_policy: shutdown
-
 # File Associations
 # More information at: https://v3.wails.io/noit/done/yet
 fileAssociations:
