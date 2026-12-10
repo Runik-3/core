@@ -10,7 +10,7 @@
   import Error from "./icons/Error.svelte";
   import Success from "./icons/Success.svelte";
   import Link from "./icons/Link.svelte";
-  import { Browser } from "@wailsio/runtime"
+  import { Browser } from "@wailsio/runtime";
 
   interface Props {
     notification: Notification;
@@ -30,14 +30,18 @@
         return { color: "var(--success)", Component: Success };
     }
   };
-  const { color, Component: Icon } = severityMap(notification.severity);
+  const { color, Component: Icon } = $derived(
+    severityMap(notification.severity),
+  );
 
-  if (notification.timeout) {
-    setTimeout(
-      () => notifications.dismissNotification(notification.key),
-      notification.timeout,
-    );
-  }
+  $effect(() => {
+    if (notification.timeout) {
+      setTimeout(
+        () => notifications.dismissNotification(notification.key),
+        notification.timeout,
+      );
+    }
+  });
 </script>
 
 <div class={`notification ${notification.severity}`}>
@@ -48,20 +52,26 @@
     </div>
     {notification?.message}
     {#if notification?.externalLink}
-      <a class="external-link-btn" href="#" onclick={() => Browser.OpenURL(notification.externalLink)}><Link color='var(--text-secondary)' /></a> 
+      <a
+        class="external-link-btn"
+        href="#"
+        onclick={() => Browser.OpenURL(notification.externalLink)}
+      >
+        <Link color="var(--text-secondary)" />
+      </a>
     {/if}
   </div>
   <button
     onclick={() => notifications.dismissNotification(notification.key)}
     class="notification-close-btn"
-    ><Close size="14px" />
+  >
+    <Close size="14px" />
   </button>
 </div>
 
 <style>
   .notification {
     display: grid;
-    grid-template-rows: 1;
     grid-template-columns: 8px auto 32px;
     border-radius: 8px;
     margin-top: 4px;
