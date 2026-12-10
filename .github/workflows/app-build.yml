@@ -44,63 +44,50 @@ jobs:
         with:
           node-version: '24'
       
-      # TODO: UPDATE WAILS v3
       # install and setup wails
       - name: Install Wails
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v3.1.0
         shell: bash
 
       # OS specific setup
       - name: Install Linux deps
         if: runner.os == 'Linux'
-        # Install flatpak and add flathub remote for linux bundling
         run: |
-          sudo apt-get update && sudo apt-get install flatpak flatpak-builder -y
-          flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-        shell: bash
-      - name: Install macOS deps
-        if: runner.os == 'macOS'
-        # Wails deps for macos 
-        run: brew install mitchellh/gon/gon
+          sudo apt-get update && \
+          sudo apt-get install flatpak flatpak-builder build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev -y
         shell: bash
       
-      # Build runik
-      - name: Build Runik for Linux
+      - name: Package Runik for Linux (Flatpak)
         if: runner.os == 'Linux'
         run: |
-          flatpak-builder --force-clean --user --install-deps-from=flathub --repo=build/bin/repo build/bin/build-dir build/linux/app.runik.runik.yml && \
-          flatpak build-bundle build/bin/repo build/bin/runik_linux.flatpak app.runik.runik && \
-          rm -r build/bin/repo && \
-          rm -r build/bin/build-dir && \
+          make flatpak
+          rm -r bin/repo && \
+          rm -r bin/build-dir && \
           rm -r .flatpak-builder
 
-      - name: Build Runik for macOS
+      - name: Package Runik for macOS
         if: runner.os == 'macOS'
-        run: wails build --platform ${{ matrix.build.platform }}
+        run: |
+          wails3 package
+          # Make executable
+          chmod +x bin/*/Contents/MacOS/*
+          # Zip macos App package
+          cd bin
+          # TODO: Bundle .app into .dmg image
+          zip -r runik_mac_universal.zip "Runik.app"
 
-      - name: Build Runik for windows
+
+      - name: Package Runik for windows
         if: runner.os == 'Windows'
         run: |
-          wails build --platform ${{ matrix.build.platform }} -nsis -ldflags="-extldflags '-static'"
-          mv build\bin\runik.exe build\bin\runik_windows.exe
+          wails3 package
+          # Path to the packaged installer
+          mv bin\Runik-amd64-installer.exe bin\runik_windows.exe
 
-      # Assign perms
-      - name: Apply macos perms
-        if:  runner.os == 'macOS'
-        run: chmod +x build/bin/*/Contents/MacOS/*
-
-      # Zip macos App package
-      - name: Zip macos universal binary
-        if: runner.os == 'macOS'
-        run: |
-          cd build/bin
-          # TODO: Bundle .app into .dmg image
-          zip -r runik_mac_universal.zip "runik.app"
-         
       # Publish release
       - name: Release
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: |
-            build/bin/runik_*
+            bin/runik_*
