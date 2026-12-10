@@ -2,11 +2,11 @@
 build:
 	@wails3 build
 
-.PHONY: build-flatpak
-build-flatpak:
+.PHONY: flatpak
+flatpak: build
 	flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo && \
-	flatpak-builder --force-clean --user --install-deps-from=flathub --repo=build/bin/repo build/bin/build-dir build/linux/app.runik.runik.yml && \
-	flatpak build-bundle build/bin/repo build/bin/runik_linux.flatpak app.runik.runik
+	flatpak-builder --force-clean --user --install-deps-from=flathub --repo=bin/repo bin/build-dir build/linux/flatpak/app.runik.runik.yml && \
+	flatpak build-bundle bin/repo bin/runik_linux.flatpak app.runik.runik
 
 .PHONY: dev
 dev:

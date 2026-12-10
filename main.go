@@ -17,9 +17,12 @@ func main() {
 		application.Options{
 			Name:        "Runik",
 			Description: "Generate and manage custom ereader dictionaries for fictional worlds.",
-			Icon: icon,
+			Icon:        icon,
 			Services: []application.Service{
 				application.NewService(&AppService{}),
+			},
+			Linux: application.LinuxOptions{
+				ProgramName: "app.runik.runik",
 			},
 			Assets: application.AssetOptions{
 				Handler: application.AssetFileServerFS(assets),

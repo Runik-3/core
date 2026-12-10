@@ -1,0 +1,45 @@
+app-id: app.runik.runik
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.golang
+  - org.freedesktop.Sdk.Extension.node24
+build-options:
+  append-path: /usr/lib/sdk/golang/bin:/usr/lib/sdk/node24/bin
+  env:
+    GOBIN: /app/bin
+    GOROOT: /usr/lib/sdk/golang
+command: runik
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --talk-name=org.freedesktop.Notifications
+  - --filesystem=home
+  - --filesystem=host
+  - --share=network
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Yet another issue with flatpak and webkit. When running without this env var
+  # we encounter the error msg "Invalid sandbox a11y own name: <webkit generated
+  # app id>". This has something to do with the app id not being passed to the
+  # webkit session. Hoping this will get fixed upstream, otherwise I'll need to
+  # investigate further. Meanwhile, flatpak already runs in a sandbox so
+  # disabling the webkit sandbox is not a huge risk -- I'd just rather not.
+  - --env=WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
+
+modules:
+  - name: Runik
+    buildsystem: simple
+    build-commands:
+      # install binary -- built outside the flatpak sandbox
+      - install -Dm755 bin/Runik /app/bin/runik
+      # install app meta, desktop entry, icon
+      - install -Dm755 build/linux/flatpak/app.runik.runik.metainfo.xml /app/share/metainfo/app.runik.runik.metainfo.xml
+      - install -Dm755 build/linux/flatpak/runik.desktop /app/share/applications/app.runik.runik.desktop
+      - install -Dm755 build/appicon.png /app/share/icons/hicolor/256x256/apps/app.runik.runik.png
+    sources:
+      # Copy source files including build binary
+      - type: dir
+        path: ../../../

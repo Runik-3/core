@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Runik
+Comment=Generate custom e-reader dictionaries
+Exec=runik
+Icon=app.runik.runik
+Terminal=false
+Categories=Office;Dictionary
+Keywords=ereader;dictionary;generate;kobo;book
