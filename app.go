@@ -111,7 +111,10 @@ func (a *AppService) selectDirectory() string {
 		CanChooseDirectories: true,
 	}).PromptForSingleSelection()
 
-	if err != nil {
+	// Cancelling a dialog on windows throws this error -- let's not fail when
+	// users cancel out of a dialog.
+	if err != nil && err.Error() != "cancelled by user" {
+		// TODO: Also we probably shouldn't be hitting fatal here.
 		log.Fatal(err)
 	}
 
