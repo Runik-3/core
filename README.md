@@ -8,13 +8,13 @@ Generate and manage custom e-reader dictionaries for your favourite fictional wo
 
 ## Motivation
 
-Most e-readers have built-in dictionaries, letting you define words in-text as you read. While this feature can tell you the meaning of words like 'tabard' and 'thaumaturgy', it can't help you define names, places, or magical items specific to the world of your book. 
+Most e-readers have built-in dictionaries that define words in-text as you read. This feature can tell you the meaning of words like 'tabard' and 'thaumaturgy', but it can't help you define names, places, or magical items specific to the world of your book. 
 
-Runik leverages the crowd-sourced info of fan wikis to generate custom e-reader dictionaries, extending the volcabulary of your e-reader to include fictional references. 
+Runik leverages the crowd-sourced data of fan wikis to generate custom e-reader dictionaries, extending the vocabulary of your e-reader to include fictional references. 
 
 ## Installation
 
-Binaries for Linux, macOS, and Windows can be found on the [releases page](https://github.com/Runik-3/core/releases).
+Packages for Linux, macOS, and Windows can be found on the [releases page](https://github.com/Runik-3/core/releases) or the [website download page](https://runik.app/download).
 
 ### Additional step for Kindle users 
 
@@ -39,20 +39,18 @@ The default kindlegen installation locations are:
     make dev
     ```
 
-    _If you're developing on linux use the `make dev-linux` command._
-
-3. Build for your target OS
+3. Build binary for your target OS
     ```
     make build
     ```
 
-Note: To build a flatpak for linux use the `make build-flatpak` command
+Note: To build a flatpak for linux use the `make flatpak` command
 
 ### Dependencies
 
 You'll need the following software installed on your system before being able to build and run runik.
 
-- Wails CLI (install the version specified in go.mod)
+- Wails (v3) CLI (install the version specified in go.mod)
 - Go
 - Nodejs + npm
 - A C compiler
@@ -60,9 +58,9 @@ You'll need the following software installed on your system before being able to
 
 ## Limitations
 
-Runik is in early development and is bound to contain bugs. Feel free to report any [issues](https://github.com/Runik-3/core/issues) you encounter. 
+Runik is in early development and may contain bugs, feel free to report any [issues](https://github.com/Runik-3/core/issues) you encounter. 
 
-Runik is designed to work with [MediaWiki](https://www.mediawiki.org/wiki/MediaWiki) sites. There is variablility in the way wikis can be configured or the way articles are written -- runik is not guaranteed to work with all of them. I mostly tested against Fandom wikis which are pretty consistent and *should* be well supported.
+Runik is designed to work with [MediaWiki](https://www.mediawiki.org/wiki/MediaWiki) sites. There is variablility in the way wikis can be configured and the way articles are written -- runik is not guaranteed to work with all of them. I mostly tested against Fandom wikis which are pretty consistent and *should* be well supported.
 
 If Runik does not yet support your device -- and you are comfortable tinkering -- you can use the [Runik Builder](https://github.com/Runik-3/builder) cli tool to generate dictionaries and use one of the many other tools out there to convert it for use with your device.
 

@@ -2,6 +2,10 @@
 build:
 	@wails3 build
 
+.PHONY: package 
+package:
+	@wails3 package 
+
 .PHONY: flatpak
 flatpak: build
 	flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo && \
