@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Spinner from "./Spinner.svelte";
+
   type ButtonType = "primary" | "secondary" | "error";
 
   interface Props {
@@ -7,7 +9,8 @@
     disabled?: boolean;
     small?: boolean;
     maxWidth?: boolean;
-    children?: import('svelte').Snippet;
+    loading?: boolean;
+    children?: import("svelte").Snippet;
   }
 
   let {
@@ -16,15 +19,19 @@
     disabled = false,
     small = false,
     maxWidth = false,
-    children
+    loading = false,
+    children,
   }: Props = $props();
 </script>
 
 <button
   class={`${small && "small"} ${maxWidth && "max-width"} ${type}`}
   onclick={onClick}
-  {disabled}
+  disabled={disabled || loading}
 >
+  <span class="btn-loader" class:show-loader={loading}
+    ><Spinner small contrast={type !== "secondary"} /></span
+  >
   {@render children?.()}
 </button>
 
@@ -87,5 +94,12 @@
     background-color: var(--disabled-secondary);
     color: var(--text-secondary);
     cursor: default;
+  }
+  .btn-loader {
+    display: none;
+    margin-right: 0.5rem;
+  }
+  .show-loader {
+    display: inline-block;
   }
 </style>

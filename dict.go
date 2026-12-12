@@ -41,7 +41,6 @@ func (a *AppService) handleNameCollisions(dictName string, caseSensitive bool, i
 }
 
 func (a *AppService) BuildDictionary(wikiUrl string, name string, depth int, format string) c.Response[d.Dict] {
-	// handle name collisions
 	err := a.handleNameCollisions(name, false, false)
 	if err != nil {
 		return c.Response[d.Dict]{Data: d.Dict{}, Error: err.Error()}
@@ -50,7 +49,7 @@ func (a *AppService) BuildDictionary(wikiUrl string, name string, depth int, for
 	dict, err := d.BuildDictionary(wikiUrl, d.GeneratorOptions{
 		Name:         name,
 		Output:       a.dictionaryDir,
-		EntryLimit:   300000, // This should cover some of the largest fan wikis
+		EntryLimit:   500000, // This should cover some of the largest fan wikis
 		Depth:        depth,
 		Format:       "json",
 		ProgressHook: a.emitProgress,
@@ -62,7 +61,6 @@ func (a *AppService) BuildDictionary(wikiUrl string, name string, depth int, for
 }
 
 func (a *AppService) InstallDictionaries(dictFiles []string) c.Response[string] {
-	// handle name collisions
 	for _, fileName := range dictFiles {
 		dictName := strings.Split(fileName, ".json")[0]
 		err := a.handleNameCollisions(dictName, false, true)

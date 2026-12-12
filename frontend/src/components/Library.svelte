@@ -34,6 +34,9 @@
   // Tracks edits to the dictionary
   let modified = $state<ModifiedDict>({});
 
+  let exportLoading = $state(false);
+  let sendToDeviceLoading = $state(false);
+
   onMount(async () => {
     try {
       await library.fetchDicts();
@@ -107,6 +110,7 @@
   };
 
   const sendDictsToDevice = async () => {
+    sendToDeviceLoading = true;
     const dicts = [...checked];
     const res: Response<string> = await InstallDictionaries(dicts);
     if (res.Error) {
@@ -116,6 +120,7 @@
         } failed to send to device:\n ${res.Error}`,
         severity: Severity.error,
       });
+      sendToDeviceLoading = false;
       return;
     }
     notifications.addNotification({
@@ -126,9 +131,11 @@
     // refetch dicts and selections
     await device.fetchDicts();
     checked = new Set();
+    sendToDeviceLoading = false;
   };
 
   const confirmExport = async (dictType: string) => {
+    exportLoading = true;
     const dicts = [...checked];
     if (!dictType) {
       notifications.addNotification({
@@ -136,6 +143,7 @@
         severity: Severity.info,
         timeout: 5000,
       });
+      exportLoading = false;
       return;
     }
     const res: Response<string> = await ExportDictionaries(dictType, dicts);
@@ -144,6 +152,7 @@
         message: "There was an error exporting.",
         severity: Severity.error,
       });
+      exportLoading = false;
       return;
     }
     notifications.addNotification({
@@ -152,6 +161,7 @@
       severity: Severity.success,
     });
     checked = new Set();
+    exportLoading = false;
   };
 
   const exportDicts = () => {
@@ -219,6 +229,7 @@
             onClick={exportDicts}
             maxWidth
             type="secondary"
+            loading={exportLoading}
             small>Export as...</Button
           >
           <div id="btn-divider"></div>
@@ -238,6 +249,7 @@
               }
             }}
             maxWidth
+            loading={sendToDeviceLoading}
             small>Send to device</Button
           >
         </div>
