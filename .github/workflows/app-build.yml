@@ -14,19 +14,13 @@ env:
 jobs:
   build:
     strategy:
-    # Failure in one platform build won't impact the others
-      fail-fast: false
+    # Builds go out together. If one fails, the whole release fails.
+      fail-fast: true
       matrix:
         build:
-          - name: 'runik'
-            platform:  'linux/amd64'
-            os: 'ubuntu-latest'
-          - name: 'runik'
-            platform:  'windows/amd64'
-            os: 'windows-latest'
-          - name: 'runik'
-            platform:  'darwin/universal'
-            os: 'macos-latest'
+          - os: 'ubuntu-latest'
+          - os: 'windows-latest'
+          - os: 'macos-latest'
 
     runs-on: ${{ matrix.build.os }}
     steps:
@@ -76,7 +70,6 @@ jobs:
           # TODO: Bundle .app into .dmg image
           zip -r runik_mac_universal.zip "Runik.app"
 
-
       - name: Package Runik for windows
         if: runner.os == 'Windows'
         run: |
@@ -84,10 +77,34 @@ jobs:
           # Path to the packaged installer
           mv bin\Runik-amd64-installer.exe bin\runik_windows.exe
 
+      # Upload the artifact so it's accessible from the release job
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          # Artifact key
+          name: runik-build-${{matrix.build.os}}
+          path: bin/runik_*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      # Get all artifacts from the build job
+      - name: Retrieve-artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: build-artifacts
+          pattern: runik-build-*
+          merge-multiple: true
+           
+      - name: Generate checksums
+        run: sha256sum build-artifacts/* > SHA256SUMS
+
       # Publish release
       - name: Release
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: |
-            bin/runik_*
+            build-artifacts/runik_*
+            SHA256SUMS
