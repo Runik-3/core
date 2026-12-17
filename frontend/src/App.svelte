@@ -10,8 +10,9 @@
   import { onMount } from "svelte";
   import { CheckForUpdate } from "../bindings/github.com/runik-3/core/appservice";
   import Configuration from "./components/Configuration.svelte";
+  import { Browser } from "@wailsio/runtime";
 
-  const runikDownloadLink =  "https://runik.app/download"
+  const runikDownloadLink = "https://runik.app/download";
 
   // on application start
   onMount(async () => {
@@ -19,9 +20,9 @@
     const updateAvailable = await CheckForUpdate();
     if (updateAvailable) {
       notifications.addNotification({
-        message: `An update is available! Download the latest version of Runik.`,
+        message: `An update is available! Download and install the latest version.`,
         severity: Severity.info,
-        externalLink: runikDownloadLink,
+        actionFunc: () => Browser.OpenURL(runikDownloadLink),
       });
     }
   });

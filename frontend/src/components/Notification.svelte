@@ -10,7 +10,6 @@
   import Error from "./icons/Error.svelte";
   import Success from "./icons/Success.svelte";
   import Link from "./icons/Link.svelte";
-  import { Browser } from "@wailsio/runtime";
 
   interface Props {
     notification: Notification;
@@ -51,14 +50,13 @@
       <Icon size="24px" {color} />
     </div>
     {notification?.message}
-    {#if notification?.externalLink}
-      <a
+    {#if notification?.actionFunc}
+      <button
         class="external-link-btn"
-        href="#"
-        onclick={() => Browser.OpenURL(notification.externalLink)}
+        onclick={() => notification.actionFunc()}
       >
         <Link color="var(--text-secondary)" />
-      </a>
+      </button>
     {/if}
   </div>
   <button
@@ -119,5 +117,8 @@
   }
   .external-link-btn {
     margin-left: 0.5rem;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
   }
 </style>
