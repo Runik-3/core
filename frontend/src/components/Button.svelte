@@ -44,6 +44,7 @@
     border-radius: 8px;
     padding: 0 32px;
     max-width: 256px;
+    min-width: fit-content;
     height: 48px;
     font-size: 1rem;
     cursor: pointer;
