@@ -9,7 +9,7 @@ info:
   productIdentifier: "app.runik.runik" # The unique product identifier
   description: "Generate and manage custom ereader dictionaries for fictional worlds." # The application description
   # TODO: We manage our own version -- use the --productVersion build flag instead?
-  version: "0.3.3" # The application version
+  version: "0.3.4" # The application version
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
   #                               # Should match the name of your .icon file without the extension
   #                               # If not set and Assets.car exists, defaults to "appicon"

@@ -14,7 +14,7 @@
     !define INFO_PRODUCTNAME "Runik"
 !endif
 !ifndef INFO_PRODUCTVERSION
-    !define INFO_PRODUCTVERSION "0.3.3"
+    !define INFO_PRODUCTVERSION "0.3.4"
 !endif
 !ifndef INFO_COPYRIGHT
     !define INFO_COPYRIGHT "© now, My Company"
