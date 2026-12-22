@@ -14,8 +14,7 @@ env:
 jobs:
   build:
     strategy:
-    # Builds go out together. If one fails, the whole release fails.
-      fail-fast: true
+      fail-fast: false 
       matrix:
         build:
           - os: 'ubuntu-latest'
@@ -38,11 +37,6 @@ jobs:
         with:
           node-version: '24'
       
-      # install and setup wails
-      - name: Install Wails
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v3.1.0
-        shell: bash
-
       # OS specific setup
       - name: Install Linux deps
         if: runner.os == 'Linux'
@@ -50,7 +44,16 @@ jobs:
           sudo apt-get update && \
           sudo apt-get install flatpak flatpak-builder build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev -y
         shell: bash
-      
+
+      - name: Install Windows deps
+        if: runner.os == 'Windows'
+        run: choco install nsis.portable -y
+
+      # install and setup wails
+      - name: Install Wails
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+        shell: bash
+
       - name: Package Runik for Linux (Flatpak)
         if: runner.os == 'Linux'
         run: |
@@ -75,7 +78,7 @@ jobs:
         run: |
           wails3 package
           # Path to the packaged installer
-          mv bin\Runik-amd64-installer.exe bin\runik_windows.exe
+          mv bin\Runik.exe bin\runik_windows.exe
 
       # Upload the artifact so it's accessible from the release job
       - name: Upload build artifact
