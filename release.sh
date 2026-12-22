@@ -1,5 +1,6 @@
 #!/bin/bash
-#
+set -euo pipefail
+
 # Takes a version name like v1.0.0
 
 GREEN=$'\e[0;32m'
@@ -21,7 +22,7 @@ make update-assets
 if [[ $(git describe --tags) != $1 ]];
 then 
   echo $1 > version
-  git add version
+  git add version build
   git commit -m "build: $1"
   git tag $1
 

@@ -38,19 +38,19 @@ jobs:
         with:
           node-version: '24'
       
-      # install and setup wails
-      - name: Install Wails
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v3.1.0
-        shell: bash
-
-      # OS specific setup
+      # OS specific setup -- to compile wails3 cli we need deps for linux
       - name: Install Linux deps
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update && \
           sudo apt-get install flatpak flatpak-builder build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev -y
         shell: bash
-      
+
+      # install and setup wails
+      - name: Install Wails
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+        shell: bash
+
       - name: Package Runik for Linux (Flatpak)
         if: runner.os == 'Linux'
         run: |
