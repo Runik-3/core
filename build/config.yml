@@ -4,9 +4,11 @@
 version: '3'
 # This information is used to generate the build assets.
 info:
+  name: "Runik"
   companyName: "Runik"
   productName: "Runik" # The name of the application
   productIdentifier: "app.runik.runik" # The unique product identifier
+  copyright: "\u00a9 2026, Matteo Miceli"
   description: "Generate and manage custom ereader dictionaries for fictional worlds." # The application description
   # TODO: We manage our own version -- use the --productVersion build flag instead?
   version: "0.3.3" # The application version
